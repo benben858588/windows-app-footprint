@@ -4,8 +4,8 @@
   Use this while a popup is still on screen: it is far more reliable than
   guessing from file names or search strings.
 .EXAMPLE
-  .\find_window_owner.ps1 -Title 'MindDraw'
-  .\find_window_owner.ps1 -Title '收到文件' -IncludeInvisible
+  .\find_window_owner.ps1 -Title 'Untitled'
+  .\find_window_owner.ps1 -Title 'Document1' -IncludeInvisible
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Title,

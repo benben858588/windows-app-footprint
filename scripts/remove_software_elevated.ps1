@@ -11,9 +11,9 @@
   Must be started elevated for HKLM, Program Files and scheduled tasks.
 .EXAMPLE
   # 1) preview
-  .\remove_software_elevated.ps1 -DryRun -ProcessName 'MindDraw.*' -Dir 'C:\Program Files (x86)\MindDraw'
+  .\remove_software_elevated.ps1 -DryRun -ProcessName 'DemoApp.*' -Dir 'C:\Program Files (x86)\DemoApp'
   # 2) launch elevated (see run_elevated.ps1)
-  .\run_elevated.ps1 -Script .\remove_software_elevated.ps1 -Args @('-ProcessName','MindDraw.*','-Dir','C:\Program Files (x86)\MindDraw','-RestartExplorer')
+  .\run_elevated.ps1 -Script .\remove_software_elevated.ps1 -Args @('-ProcessName','DemoApp.*','-Dir','C:\Program Files (x86)\DemoApp','-RestartExplorer')
 #>
 param(
   [string[]]$ProcessName = @(),
@@ -25,7 +25,7 @@ param(
   [string[]]$Dir         = @(),
   [string[]]$File        = @(),
   [string[]]$Extension   = @(),   # extensions whose fallback default points at the doomed ProgID
-  [string]$FallbackProgId = '',   # replacement target, e.g. ChromeCoreHTM / ChromeHTML / MSEdgeHTM
+  [string]$FallbackProgId = '',   # replacement target, e.g. an existing browser ProgID
   [switch]$RestartExplorer,       # needed when a shell-extension DLL is held by explorer.exe
   [switch]$DryRun,
   [string]$LogFile = (Join-Path $env:TEMP ("swremove_{0}.log" -f (Get-Date -Format 'yyyyMMdd_HHmmss')))

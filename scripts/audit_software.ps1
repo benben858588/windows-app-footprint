@@ -8,8 +8,8 @@
   Performs NO writes. Safe to run any time. Needs admin only for a few sections
   (TaskCache read, Appx -AllUsers); missing access is reported, not fatal.
 .EXAMPLE
-  .\audit_software.ps1 -Keyword MindDraw
-  .\audit_software.ps1 -Keyword '360se|360huabao|mphelper' -Deep
+  .\audit_software.ps1 -Keyword MyApp
+  .\audit_software.ps1 -Keyword 'app1|app2|helper' -Deep
 #>
 param(
   [Parameter(Mandatory = $true)]
