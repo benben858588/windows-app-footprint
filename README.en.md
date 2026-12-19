@@ -11,8 +11,8 @@ writes, and the remover only touches what you explicitly pass to it.
 
 **Download (no clone needed)**: [Releases v1.1](https://github.com/benben858588/windows-app-footprint/releases/tag/v1.1)
 
-- `windows-app-footprint_user_v1.1.zip` (~35 KB, 11 files) — you just want one piece of software gone from your own PC.
-- `windows-app-footprint_v1.1.zip` (~58 KB, 15 files) — you build software that persists and want the uninstaller self-test plus the red/blue-team drill docs (the repo root is the same source).
+- `windows-app-footprint_user_v1.1.zip` (11 files) — you just want one piece of software gone from your own PC.
+- `windows-app-footprint_v1.1.zip` (13 files) — you build software that persists and want the uninstaller self-test. The drill probe lives in its own repo: [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill).
 
 ## Is this for you?
 
@@ -22,7 +22,7 @@ writes, and the remover only touches what you explicitly pass to it.
 - Have a stubborn pop-up window and no idea which program owns it → `find_window_owner.ps1` maps a live window title to its process, exe path and code-signing subject.
 - Ship your own Windows client (especially one with a service, autostart or auto-update) and want to know whether your uninstaller would be flagged as PUA → `uninstall_selftest.ps1` returns `PASS / PASS-with-defects / FAIL` plus a defect table.
 - Work in IT and need to answer "how much did this machine actually get written to", or verify that a silent push-uninstall was clean.
-- Are blue team / security R&D and need to prove your EDR or cleaner actually detects real persistence points → see `drill/` (advanced, requires admin).
+- Are blue team / security R&D and need to prove your EDR or cleaner actually detects real persistence points → use the separate repo [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill) (advanced, requires admin).
 
 **No, if you:**
 
@@ -47,12 +47,9 @@ windows-app-footprint/
 │   ├── remove_software_elevated.ps1 ordered removal, supports -DryRun
 │   ├── run_elevated.ps1             syntax-check first, then UAC launch + log wait
 │   └── uninstall_selftest.ps1       baseline -> vendor uninstaller -> re-audit -> verdict
-├── references/
-│   ├── integration-points.md    persistence point map + 13-item uninstaller checklist + anti-patterns
-│   └── powershell-traps.md      17 PowerShell traps actually hit while building this
-└── drill/                       advanced: detection-coverage drill (admin, own machine only)
-    ├── purple_probe.ps1             plants 14 inert markers, scores detection and removal
-    └── red-team-drill.md            method, what is deliberately NOT simulated, blue-team fields
+└── references/
+    ├── integration-points.md    persistence point map + 13-item uninstaller checklist + anti-patterns
+    └── powershell-traps.md      17 PowerShell traps actually hit while building this
 ```
 
 ## Quick start
@@ -102,7 +99,7 @@ the uninstall** itself.
 - Three consumer suites (browser + screensaver + phone assistant) fully removed: service, sentinel, `TaskCache`-only task, MSIX drag-drop extension and a hijacked `.htm` fallback all went to zero; ~1.5 GB reclaimed; the vendor's other product and the user's 14 pre-existing autostart entries untouched.
 - A mind-mapping tool's "file received, open now" nudge popup never returned after its cloud-sync residue was cleared.
 - An in-house watchdog-style tool judged `FAIL` by the self-test (uninstaller exited 0 but left the service binary on disk and never registered an uninstall entry). After fixing it, the same command returned `PASS`: `baseline 19 -> 6 groups, defects 0`.
-- The drill ran the full loop on 14 points: detection 14/14, removal 14/14, zero markers left anywhere, no side effects.
+- The drill (separate repo `windows-persistence-drill`) ran the full loop on 14 points: detection 14/14, removal 14/14, zero markers left anywhere, no side effects.
 
 ## Limits
 
@@ -114,7 +111,7 @@ the uninstall** itself.
 ## Safety and compliance
 
 1. Every destructive action needs explicit parameters; there is no "delete by keyword" shortcut, and `-DryRun` is the documented default path. Back up or create a restore point first.
-2. `drill/purple_probe.ps1` writes markers into the registry and file system (including `HKLM` services and scheduled tasks, admin required). Hard design constraints: payload is always `cmd.exe /c exit 0` (no network, no side effects), every object carries the `PTProbe-` prefix, `-DryRun` preview, `clean` + `status` double verification. **Run it only on your own device or an isolated VM.**
+2. The drill probe `purple_probe.ps1` (separate repo [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill)) writes markers into the registry and file system (including `HKLM` services and scheduled tasks, admin required). Hard design constraints: payload is always `cmd.exe /c exit 0` (no network, no side effects), every object carries the `PTProbe-` prefix, `-DryRun` preview, `clean` + `status` double verification. **Run it only on your own device or an isolated VM.**
 3. This package ships detection, verification and removal capability only. It does not provide recipes for hostile persistence: no hidden-task recipe, no mutual-respawn pair, no anti-uninstall trick, no generic file-association hijack. Those appear only as anti-patterns explaining why an app gets flagged as PUA.
 
 ## Using it as an agent skill
@@ -127,3 +124,4 @@ check for leftovers / test my uninstaller" will match it.
 ## License
 
 MIT. Replace the copyright line in `LICENSE` with your own name if you fork or re-release.
+
