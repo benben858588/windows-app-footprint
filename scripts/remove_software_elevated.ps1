@@ -25,7 +25,7 @@ param(
   [string[]]$Dir         = @(),
   [string[]]$File        = @(),
   [string[]]$Extension   = @(),   # extensions whose fallback default points at the doomed ProgID
-  [string]$FallbackProgId = '',   # replacement target, e.g. an existing browser ProgID
+  [string]$FallbackProgId = '',   # replacement target, e.g. ChromeCoreHTM / ChromeHTML / MSEdgeHTM
   [switch]$RestartExplorer,       # needed when a shell-extension DLL is held by explorer.exe
   [switch]$DryRun,
   [string]$LogFile = (Join-Path $env:TEMP ("swremove_{0}.log" -f (Get-Date -Format 'yyyyMMdd_HHmmss')))
