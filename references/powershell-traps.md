@@ -47,7 +47,7 @@ if($e.Count){ $e | ForEach-Object { "line $($_.Extent.StartLineNumber): $($_.Mes
 
 ## 5. 删 Shell 扩展目录：被 explorer.exe 占用
 
-`regsvr32 /u` 注销成功、进程全清、服务已删，安装目录里仍剩一个扩展 DLL 删不掉——它被映射进 `explorer.exe`。定位方法：
+`regsvr32 /u` 注销成功、进程全清、服务已删，安装目录里仍剩一个 `XxxShellExt64.dll` 删不掉——它被映射进 `explorer.exe`。定位方法：
 
 ```powershell
 Get-Process | Where-Object { try { $_.Modules | Where-Object FileName -like "$dir*" } catch {} }
@@ -57,7 +57,7 @@ Get-Process | Where-Object { try { $_.Modules | Where-Object FileName -like "$di
 
 ## 6. 全盘扫描把调用拖死
 
-`Get-ChildItem C:\ -Recurse -Include *.scr` 和遍历 `HKLM\SOFTWARE\Classes\CLSID` 都会超过前台区间，被自动转后台，甚至整段拿不到输出。
+`Get-ChildItem C:\ -Recurse -Include *.scr` 和遍历 `HKLM\SOFTWARE\Classes\CLSID` 都会超过 2 分钟前台区间，被自动转后台，甚至整段拿不到输出。
 
 - 限定根目录（`$env:APPDATA`、`$env:LOCALAPPDATA`、`C:\ProgramData`、两个 Program Files、各固定盘符根 depth-1），不做 `C:\` 全扫
 - 需要找散落文件时单独起一个后台任务，别和主清理耦合
@@ -65,16 +65,16 @@ Get-Process | Where-Object { try { $_.Modules | Where-Object FileName -like "$di
 
 ## 7. 关键字搜索的假阳性
 
-`pnputil /enum-drivers` 匹配到"360"，实际是声卡驱动的 `Extension ID: {...3e39040c360c}`。任何按子串的搜索都要回读上下文字段（`Published Name`、`Provider Name`）再下结论。同理 `reg query /f` 会命中值和键名，注意加 `/k` 限定。
+`pnputil /enum-drivers` 命中的其实是某音频驱动 `Extension ID: {...3e39040c360c}` 里的数字片段。任何按子串的搜索都要回读上下文字段（`Published Name`、`Provider Name`）再下结论。同理 `reg query /f` 会命中值和键名，注意加 `/k` 限定。
 
 ## 8. 提权进程的用户上下文
 
-`Start-Process -Verb RunAs` 起的脚本仍以**当前登录用户**身份运行（带管理员令牌），所以 `HKCU`、`$env:APPDATA` 指向同一个用户，不需要额外处理。但 `Get-AppxPackage -AllUsers` 只有提权才不报"拒绝访问"。
+`Start-Process -Verb RunAs` 起的脚本仍以**当前登录用户**身份运行（带管理员令牌），所以 `HKCU`、`$env:APPDATA` 指向同一个用户，不需要额外处理。但 `Get-AppxPackage -AllUsers` 只有提权才不报"拒绍访问"。
 
 ## 9. 顺序问题
 
 正确顺序：**停服务 → 杀进程 → 删计划任务 → 注销扩展 → 删注册表 → 删文件**。
-先删文件再停服务，服务会立刻把文件写回来；先杀进程再停服务，服务会把进程拉起来。计划任务放在注册表之前，因为任务缓存项在文件已删时仍会残留，删完再补扫一次最稳。
+先删文件再停服务，服务会立刻把文件写回来；先杀进程再停服务，服务会把进程拉起来。计划任务放在注册表之前，因为 `PTProbe` 这类任务缓存项在文件已删时仍会残留，删完再补扫一次最稳。
 
 ## 10. 原生命令的 stderr 会污染 if 判断
 
@@ -95,7 +95,7 @@ $exists = ($LASTEXITCODE -eq 0)
 
 ## 11. `SilentlyContinue` 会吞掉写失败的真正原因
 
-`$ErrorActionPreference = 'SilentlyContinue'` 下，`Set-Content` 往不存在的父目录写文件**不报错也不写**，脚本却继续往下走，最后报"已创建"。探针的数据目录点位就是这么假成功的。
+`$ErrorActionPreference = 'SilentlyContinue'` 下，`Set-Content` 往不存在的父目录写文件**不报错也不写**，脚本却继续往下走，最后报"已创建"。探针 P12 就是这么假成功的。
 
 对策两条，缺一不可：
 
@@ -111,7 +111,7 @@ $exists = ($LASTEXITCODE -eq 0)
 cmd /c ('reg query "{0}" /ve' -f $sub.PSPath)   # 路径形如 Microsoft.PowerShell.Core\Registry::HKEY_...，reg.exe 不认
 ```
 
-实测两者都会静默给出空值，导致排查报告里 `RUN-SUBKEY ... = ` 后面什么都没有——审计的人看不到命令指向哪，等于漏报。正确写法：
+实测两者都会静默给出空值，导致排查报告里 `RUN-SUBKEY ... = ` 后面什么都没有——排查的人看不到命令指向哪，等于漏报。正确写法：
 
 ```powershell
 function Get-DefVal($nativePath) {

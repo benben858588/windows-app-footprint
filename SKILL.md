@@ -39,7 +39,7 @@ metadata:
 | 计划任务 | 同时查 `Get-ScheduledTask` 与 `TaskCache`；后者不提权连读都拒绍 |
 | 驱动 | `pnputil` 子串匹配假阳性极高，回读 `Provider Name` 才算数 |
 | 文件关联 | 分清真实关联（UserChoice）与兜底默认值；删 ProgID 前必须先改兜底 |
-| 目录归属 | 名字像不代表是它的（`MindTray` 属万兴而非 MindDraw），看子目录结构判定 |
+| 目录归属 | 名字像不代表是它的（同族产品共用相近目录名），看子目录结构判定 |
 | 自定义安装根 | 小厂与自研工具爱装 `C:\FooApp`，正是服务 `binPath` 常指处；只扫 Program Files/AppData 会整体漏掉。提权才能看到 `TaskCache` 任务与 ACL 锁死的 `ProgramData` 目录 |
 
 ## 阶段 2：定顺序
@@ -73,13 +73,13 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 
 ## 阶段 5：漏网就补，并交代原因
 
-第一轮总有残留。区分是**权限不足**还是**脚本自身缺陷**（漏冒号的注册表路径是本次真凶），直接说明，不要默默重试。
+第一轮总有残留。区分是**权限不足**还是**脚本自身缺陷**（漏冒号的注册表路径是真实翻车点），直接说明，不要默默重试。
 
 ## 硬性规则
 
 1. 删除前列清单确认；用户已就同一目标明确授权时不必逐条再问。
 2. **先修关联再删类**，否则用户双击网页/文档会打不开。
-3. 目录内混入的第三方签名文件（如 mphelper 里的腾讯 `yybsdk`），删除前说明它只是被捆绑、不代表独立安装，且不影响其它软件。
+3. 目录内混入的第三方签名文件（某工具目录里捆绑的第三方 SDK），删除前说明它只是被捆绑、不代表独立安装，且不影响其它软件。
 4. 用户自有开发凭据（`.android` 的 adbkey/keystore、SSH、IDE 配置）一律不碰，即使时间戳可疑。
 5. 承认返工：哪轮漏了、为什么漏。
 6. 脚本内注释与输出用英文，规避 Windows PowerShell 5.1 读无 BOM UTF-8 的乱码；文档用中文。
@@ -135,4 +135,4 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 - `scripts/uninstall_selftest.ps1` — 卸载器自检：基线→跑厂商静默卸载→复查→缺陷分级与悬空引用报告
 - `references/integration-points.md` — 驻留点位全表、卸载器自检清单、合规做法与反模式
 - `drill/red-team-drill.md` — 演练点位表、不模拟项及原因、蓝队字段级取证要素、评分口径
-- `references/powershell-traps.md` — 14 类实测陷阱与正确写法
+- `references/powershell-traps.md` — 15 类实测陷阱与正确写法
