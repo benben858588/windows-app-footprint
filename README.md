@@ -51,7 +51,7 @@ windows-app-footprint/
 │   └── uninstall_selftest.ps1       卸载器自检：基线→跑厂商卸载器→复查→判分
 ├── references/
 │   ├── integration-points.md    驻留点位全表 + 卸载器 13 条自检清单 + 合规做法与反模式
-│   └── powershell-traps.md      15 条实测 PowerShell 陷阱与正确写法
+│   └── powershell-traps.md      17 条实测 PowerShell 陷阱与正确写法
 └── drill/                       进阶：攻防演练（需管理员，只允许在自有设备/隔离 VM 使用）
     ├── purple_probe.ps1             埋无害探针，自动算检测覆盖度与清除率
     └── red-team-drill.md            演练方法、不模拟项及原因、蓝队字段级取证要素、三轮实测结论
