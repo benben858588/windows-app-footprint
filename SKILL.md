@@ -13,7 +13,7 @@ metadata:
 - **只想知道"这是什么程序 / 还有没有残留"** → 阶段 0–1，全程只读，无需用户确认。
 - **要删除** → 走完 0–5，破坏性动作前列清单确认。
 - **在开发自己的 Windows 软件** → 直接读 `references/integration-points.md` 第 6–7 节（卸载器点位自检表、合规做法与反模式）。要**量化**卸载干净度就用 `scripts/uninstall_selftest.ps1`：它只取证，调用厂商自己的静默卸载器，再输出缺陷分级与悬空引用清单。
-- **攻防演练 / 检测覆盖度验证 / 卸载残留率** → 读 `drill/red-team-drill.md`，用 `drill/purple_probe.ps1` 埋无害探针并自动算检出率与清除率。注意其第 3 节列出的"不模拟点位"：隐身计划任务、COM 扩展、内核驱动不在演练范围内，理由与替代验证方式已写明。
+- **攻防演练 / 检测覆盖度验证 / 卸载残留率** → 读 `red-team-drill.md`，用 `purple_probe.ps1` 埋无害探针并自动算检出率与清除率。注意其第 3 节列出的"不模拟点位"：隐身计划任务、COM 扩展、内核驱动不在演练范围内，理由与替代验证方式已写明。
 
 ## 阶段 0：先定性
 
@@ -85,21 +85,23 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 6. 脚本内注释与输出用英文，规避 Windows PowerShell 5.1 读无 BOM UTF-8 的乱码；文档用中文。
 7. **报告里出现空值或"未命中"，先怀疑读取方式再下结论**：provider 读 `(default)` 会返回空串，`PSPath` 传给 `reg.exe` 不认，只匹配值数据会漏掉值名特征。见 `references/powershell-traps.md` 第 10–12 条；同理被 ACL 拒的文件在 PS7 里会读成 0 字节（第 16 条），别当成数据被清空。
 
-## 攻防演练分支（进阶，需管理员，见 `drill/`）
+## 攻防演练分支（进阶，需管理员，见 `windows-persistence-drill`）
+
+> Probe and method doc live in a separate repo: https://github.com/benben858588/windows-persistence-drill (clone it, then run purple_probe.ps1 from that folder).
 
 验证"排查能不能全抓到、卸载能不能全归零"，而不是练习怎么藏：
 
 ```powershell
-.\drill\purple_probe.ps1 -Action plant -DryRun          # 先看埋什么
-.\drill\purple_probe.ps1 -Action plant                  # 埋 14 个 PTProbe 标记
+.\purple_probe.ps1 -Action plant -DryRun          # 先看埋什么
+.\purple_probe.ps1 -Action plant                  # 埋 14 个 PTProbe 标记
 .\scripts\audit_software.ps1 -Keyword 'PTProbe'           # 只读排查
-.\drill\purple_probe.ps1 -Action status                 # 自动算检出率并列出漏检编号
-.\drill\purple_probe.ps1 -Action clean                  # 清理并自验证归零
+.\purple_probe.ps1 -Action status                 # 自动算检出率并列出漏检编号
+.\purple_probe.ps1 -Action clean                  # 清理并自验证归零
 ```
 
 评分三项分开记：检出率（分权限层）、清除率、副作用。`status` 会自动比对最新排查报告，把未被命中的点位编号列出来——人工比对必漏。
 
-自家软件的真实演练更值得做：装完取基线 → 正常用一轮 → 跑静默卸载 → 再排查，剩余每条都是卸载器缺陷。步骤见 `drill/red-team-drill.md` 第 6 节。
+自家软件的真实演练更值得做：装完取基线 → 正常用一轮 → 跑静默卸载 → 再排查，剩余每条都是卸载器缺陷。步骤见 `red-team-drill.md` 第 6 节。
 
 ## 卸载器自检分支
 
@@ -131,8 +133,8 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 - `scripts/audit_software.ps1` — 只读全域排查，输出分类报告
 - `scripts/remove_software_elevated.ps1` — 按序清除，支持 `-DryRun`、增量日志、explorer 占用重试
 - `scripts/run_elevated.ps1` — 语法校验 + 提权发起 + 等待日志
-- `drill/purple_probe.ps1` — 攻防演练探针：`plant` / `status` / `clean`，自动算检出率与清除率
+- `purple_probe.ps1` (repo `windows-persistence-drill`) — 攻防演练探针：`plant` / `status` / `clean`，自动算检出率与清除率
 - `scripts/uninstall_selftest.ps1` — 卸载器自检：基线→跑厂商静默卸载→复查→缺陷分级与悬空引用报告
 - `references/integration-points.md` — 驻留点位全表、卸载器自检清单、合规做法与反模式
-- `drill/red-team-drill.md` — 演练点位表、不模拟项及原因、蓝队字段级取证要素、评分口径
+- `red-team-drill.md` (repo `windows-persistence-drill`) — 演练点位表、不模拟项及原因、蓝队字段级取证要素、评分口径
 - `references/powershell-traps.md` — 17 类实测陷阱与正确写法
