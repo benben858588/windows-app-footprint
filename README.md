@@ -5,6 +5,8 @@
 
 **Windows only · PowerShell 5.1 / 7 · 无安装步骤 · MIT**
 
+仓库：<https://github.com/benben858588/windows-app-footprint>
+
 ---
 
 ## 适不适合你？先看这个
@@ -42,7 +44,7 @@ windows-app-footprint/
 │   └── uninstall_selftest.ps1       卸载器自检：基线→跑厂商卸载器→复查→判分
 ├── references/
 │   ├── integration-points.md    驻留点位全表 + 卸载器 13 条自检清单 + 合规做法与反模式
-│   └── powershell-traps.md      14 条实测 PowerShell 陷阱与正确写法
+│   └── powershell-traps.md      15 条实测 PowerShell 陷阱与正确写法
 └── drill/                       进阶：攻防演练（需管理员，只允许在自有设备/隔离 VM 使用）
     ├── purple_probe.ps1             埋无害探针，自动算检测覆盖度与清除率
     └── red-team-drill.md            演练方法、不模拟项及原因、蓝队字段级取证要素、三轮实测结论
@@ -55,7 +57,7 @@ windows-app-footprint/
 .\scripts\audit_software.ps1 -Keyword 'notepad++' -Deep
 
 # 2) 查清一个可疑弹窗是谁干的（弹窗还开着时最准）
-.\scripts\find_window_owner.ps1 -Title '收到文件'
+.\scripts\find_window_owner.ps1 -Title '弹窗标题片段'
 
 # 3) 确认后清除 —— 一定先干跑，看命中的是不是目标
 .\scripts\remove_software_elevated.ps1 -DryRun -ProcessName 'foo' -Service 'FooSvc' `
@@ -91,7 +93,7 @@ windows-app-footprint/
 
 - 清掉三款国产桌面套件（浏览器 + 屏保 + 手机助手）：服务、哨兵、只存在于 `TaskCache` 的隐式任务、MSIX 拖拽扩展、被劫持的 `.htm` 兜底关联全部归零，回收约 1.5 GB，全程未影响同厂商的其它软件与用户原有 14 条自启项。
 - 清掉一款脑图工具后，其"收到文件快速打开"引流弹窗与云盘驻留彻底消失。
-- 对一款自研家长管控工具做卸载器自检：判 `FAIL`（卸载器 `exit code 0` 却把服务主程序留在盘上，且不写卸载登记项）。按缺陷清单修完卸载器重跑同一条命令 → `PASS`，`baseline 19 → 6 组，缺陷 0`。
+- 对一款自研常驻管控工具做卸载器自检：判 `FAIL`（卸载器 `exit code 0` 却把服务主程序留在盘上，且不写卸载登记项）。按缺陷清单修完卸载器重跑同一条命令 → `PASS`，`baseline 19 → 6 组，缺陷 0`。
 - 攻防演练（`drill/`）：14 个真实驻留点位埋设 → 检测 → 清除全周期跑通，检出率 14/14、清除率 14/14、结束后全域 0 命中、无副作用。
 
 ## 权限与限制
@@ -114,4 +116,4 @@ windows-app-footprint/
 
 ## 许可
 
-MIT。
+MIT。作者署名可按需替换 `LICENSE` 中的 copyright 行。
