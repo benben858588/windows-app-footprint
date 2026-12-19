@@ -1,6 +1,6 @@
 interface:
   display_name: 软件驻留清理
-  short_description: 排查并彻底清除 Windows 软件的驻留与残留（自启、服务、哨兵、隐式计划任务、Shell 扩展、文件关联、注册表、数据目录），也可设计安装/自启逻辑并自检卸载是否干净，或埋无害探针做攻防演练与检测覆盖度验证。
+  short_description: 排查并彻底清除 Windows 软件的驻留与残留（自启、服务、哨兵、隐式计划任务、Shell 扩展、文件关联、注册表、数据目录），也可自检自己的卸载器是否卸得干净。攻防演练探针见独立仓库 windows-persistence-drill。
   default_prompt: 使用 $windows-app-footprint 彻底清理某个 Windows 软件的所有残留。
 
 policy:
