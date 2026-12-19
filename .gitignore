@@ -1,0 +1,19 @@
+# --- packaging output ---
+*.zip
+
+# --- PowerShell / editor scratch ---
+*.ps1.bak
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+Desktop.ini
+
+# --- python validator caches ---
+__pycache__/
+*.pyc
+
+# --- local run artifacts (scripts write to %TEMP%, never into the repo) ---
+.swaudit/
+.swtest/
+.tmp/

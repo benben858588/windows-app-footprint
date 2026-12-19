@@ -7,6 +7,8 @@
 
 仓库：<https://github.com/benben858588/windows-app-footprint>
 
+English version: [README.en.md](README.en.md)
+
 ---
 
 ## 适不适合你？先看这个
