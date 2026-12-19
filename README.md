@@ -13,8 +13,8 @@ English version: [README.en.md](README.en.md)
 
 **直接下载（不用 clone）**：[Releases v1.1](https://github.com/benben858588/windows-app-footprint/releases/tag/v1.1)
 
-- `windows-app-footprint_user_v1.1.zip`（约 35 KB / 11 个文件）——只想把某个软件从自己电脑上清干净，下这个就够；
-- `windows-app-footprint_v1.1.zip`（约 58 KB / 15 个文件）——你在做带常驻/自启的产品，需要卸载器自检脚本和攻防演练文档，下这个（仓库根目录就是同一份源码）。
+- `windows-app-footprint_user_v1.1.zip`（11 个文件）——只想把某个软件从自己电脑上清干净，下这个就够；
+- `windows-app-footprint_v1.1.zip`（13 个文件）——你在做带常驻/自启的产品，需要卸载器自检脚本与攻防演练方法，下这个；探针本体在独立仓库 [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill)。
 
 ## 适不适合你？先看这个
 
@@ -24,7 +24,7 @@ English version: [README.en.md](README.en.md)
 - 桌面上出现一个关不掉的弹窗，不知道是哪个程序干的 —— `find_window_owner.ps1` 直接从窗口标题反查宿主进程和 exe 路径。
 - 你自己写 Windows 客户端（尤其是带服务、自启、自动更新的），想知道卸载器会不会被判为 PUA / 流氓软件 —— `uninstall_selftest.ps1` 跑一遍给出 `PASS / FAIL` 和缺陷清单。
 - 你是 IT/运维，需要判断"这台机器上装的 X 到底写了多少东西"，或者要批量卸载后验证是否干净。
-- 你是蓝队/安全研发，需要验证自家 EDR、清理工具能不能抓到真实驻留点位 —— 见 `drill/`（进阶，需管理员）。
+- 你是蓝队/安全研发，需要验证自家 EDR、清理工具能不能抓到真实驻留点位 —— 用独立仓库 [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill)（进阶，需管理员）。
 
 **不适合，如果你：**
 
@@ -49,12 +49,9 @@ windows-app-footprint/
 │   ├── remove_software_elevated.ps1 按固定顺序清除（破坏性，支持 -DryRun）
 │   ├── run_elevated.ps1             先校验语法再提权发起，避免"点了 UAC 但没跑"
 │   └── uninstall_selftest.ps1       卸载器自检：基线→跑厂商卸载器→复查→判分
-├── references/
-│   ├── integration-points.md    驻留点位全表 + 卸载器 13 条自检清单 + 合规做法与反模式
-│   └── powershell-traps.md      17 条实测 PowerShell 陷阱与正确写法
-└── drill/                       进阶：攻防演练（需管理员，只允许在自有设备/隔离 VM 使用）
-    ├── purple_probe.ps1             埋无害探针，自动算检测覆盖度与清除率
-    └── red-team-drill.md            演练方法、不模拟项及原因、蓝队字段级取证要素、三轮实测结论
+└── references/
+    ├── integration-points.md    驻留点位全表 + 卸载器 13 条自检清单 + 合规做法与反模式
+    └── powershell-traps.md      17 条实测 PowerShell 陷阱与正确写法
 ```
 
 ## 快速上手
@@ -101,7 +98,7 @@ windows-app-footprint/
 - 清掉三款国产桌面套件（浏览器 + 屏保 + 手机助手）：服务、哨兵、只存在于 `TaskCache` 的隐式任务、MSIX 拖拽扩展、被劫持的 `.htm` 兜底关联全部归零，回收约 1.5 GB，全程未影响同厂商的其它软件与用户原有 14 条自启项。
 - 清掉一款脑图工具后，其"收到文件快速打开"引流弹窗与云盘驻留彻底消失。
 - 对一款自研常驻管控工具做卸载器自检：判 `FAIL`（卸载器 `exit code 0` 却把服务主程序留在盘上，且不写卸载登记项）。按缺陷清单修完卸载器重跑同一条命令 → `PASS`，`baseline 19 → 6 组，缺陷 0`。
-- 攻防演练（`drill/`）：14 个真实驻留点位埋设 → 检测 → 清除全周期跑通，检出率 14/14、清除率 14/14、结束后全域 0 命中、无副作用。
+- 攻防演练（独立仓库 `windows-persistence-drill`）：14 个真实驻留点位埋设 → 检测 → 清除全周期跑通，检出率 14/14、清除率 14/14、结束后全域 0 命中、无副作用。
 
 ## 权限与限制
 
@@ -114,7 +111,7 @@ windows-app-footprint/
 ## 安全与合规声明（转发请保留）
 
 1. 所有删除动作都必须**显式传参**，不提供"按关键字自动删"的捷径；`-DryRun` 先行是文档主路径。误删风险由使用者承担，请先备份或建还原点。
-2. `drill/purple_probe.ps1` 会在注册表和文件系统埋设标记（含 `HKLM` 服务与计划任务，需管理员）。设计约束是硬性的：载荷一律 `cmd.exe /c exit 0`（不联网、无副作用）、所有对象统一 `PTProbe-` 前缀、`-DryRun` 预览、`clean` 与 `status` 双确认归零。**只允许在自有设备或隔离虚拟机上运行。**
+2. 演练探针 `purple_probe.ps1`（独立仓库 [windows-persistence-drill](https://github.com/benben858588/windows-persistence-drill)）会在注册表和文件系统埋设标记（含 `HKLM` 服务与计划任务，需管理员）。设计约束是硬性的：载荷一律 `cmd.exe /c exit 0`（不联网、无副作用）、所有对象统一 `PTProbe-` 前缀、`-DryRun` 预览、`clean` 与 `status` 双确认归零。**只允许在自有设备或隔离虚拟机上运行。**
 3. 本包只提供**检测、验证与清除**能力，不提供实现流氓行为的方法：不写隐身计划任务配方、不做双进程互拉、不做抗卸载、不抢通用文件关联。相关反模式仅作为"为什么会被判 PUA"的说明出现在 `references/integration-points.md`。
 
 ## 作为技能装载（可选）
