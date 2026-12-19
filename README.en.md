@@ -49,7 +49,7 @@ windows-app-footprint/
 │   └── uninstall_selftest.ps1       baseline -> vendor uninstaller -> re-audit -> verdict
 ├── references/
 │   ├── integration-points.md    persistence point map + 13-item uninstaller checklist + anti-patterns
-│   └── powershell-traps.md      15 PowerShell traps actually hit while building this
+│   └── powershell-traps.md      17 PowerShell traps actually hit while building this
 └── drill/                       advanced: detection-coverage drill (admin, own machine only)
     ├── purple_probe.ps1             plants 14 inert markers, scores detection and removal
     └── red-team-drill.md            method, what is deliberately NOT simulated, blue-team fields
