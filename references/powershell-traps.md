@@ -91,7 +91,7 @@ cmd /c ('reg query "{0}" /v "{1}" >nul 2>&1' -f $path, $name)
 $exists = ($LASTEXITCODE -eq 0)
 ```
 
-`audit_software.ps1` 与 `drill/purple_probe.ps1` 里的存在性判断均按此实现。
+`audit_software.ps1` 的存在性判断按此实现；演练探针 `purple_probe.ps1`（已拆到独立仓库 windows-persistence-drill）同理 里的存在性判断均按此实现。
 
 ## 11. `SilentlyContinue` 会吞掉写失败的真正原因
 
