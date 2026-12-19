@@ -83,7 +83,7 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 4. 用户自有开发凭据（`.android` 的 adbkey/keystore、SSH、IDE 配置）一律不碰，即使时间戳可疑。
 5. 承认返工：哪轮漏了、为什么漏。
 6. 脚本内注释与输出用英文，规避 Windows PowerShell 5.1 读无 BOM UTF-8 的乱码；文档用中文。
-7. **报告里出现空值或"未命中"，先怀疑读取方式再下结论**：provider 读 `(default)` 会返回空串，`PSPath` 传给 `reg.exe` 不认，只匹配值数据会漏掉值名特征。见 `references/powershell-traps.md` 第 10–12 条。
+7. **报告里出现空值或"未命中"，先怀疑读取方式再下结论**：provider 读 `(default)` 会返回空串，`PSPath` 传给 `reg.exe` 不认，只匹配值数据会漏掉值名特征。见 `references/powershell-traps.md` 第 10–12 条；同理被 ACL 拒的文件在 PS7 里会读成 0 字节（第 16 条），别当成数据被清空。
 
 ## 攻防演练分支（进阶，需管理员，见 `drill/`）
 
@@ -135,4 +135,4 @@ foreach($r in 'HKCU','HKLM','HKCR'){ cmd /c ('reg query {0} /f "关键字" /s /k
 - `scripts/uninstall_selftest.ps1` — 卸载器自检：基线→跑厂商静默卸载→复查→缺陷分级与悬空引用报告
 - `references/integration-points.md` — 驻留点位全表、卸载器自检清单、合规做法与反模式
 - `drill/red-team-drill.md` — 演练点位表、不模拟项及原因、蓝队字段级取证要素、评分口径
-- `references/powershell-traps.md` — 15 类实测陷阱与正确写法
+- `references/powershell-traps.md` — 17 类实测陷阱与正确写法
