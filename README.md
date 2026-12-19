@@ -11,6 +11,11 @@ English version: [README.en.md](README.en.md)
 
 ---
 
+**直接下载（不用 clone）**：[Releases v1.1](https://github.com/benben858588/windows-app-footprint/releases/tag/v1.1)
+
+- `windows-app-footprint_user_v1.1.zip`（约 35 KB / 11 个文件）——只想把某个软件从自己电脑上清干净，下这个就够；
+- `windows-app-footprint_v1.1.zip`（约 58 KB / 15 个文件）——你在做带常驻/自启的产品，需要卸载器自检脚本和攻防演练文档，下这个（仓库根目录就是同一份源码）。
+
 ## 适不适合你？先看这个
 
 **适合，如果你：**
