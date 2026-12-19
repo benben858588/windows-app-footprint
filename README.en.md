@@ -9,6 +9,11 @@ writes, and the remover only touches what you explicitly pass to it.
 
 ---
 
+**Download (no clone needed)**: [Releases v1.1](https://github.com/benben858588/windows-app-footprint/releases/tag/v1.1)
+
+- `windows-app-footprint_user_v1.1.zip` (~35 KB, 11 files) — you just want one piece of software gone from your own PC.
+- `windows-app-footprint_v1.1.zip` (~58 KB, 15 files) — you build software that persists and want the uninstaller self-test plus the red/blue-team drill docs (the repo root is the same source).
+
 ## Is this for you?
 
 **Yes, if you:**
